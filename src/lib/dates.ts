@@ -33,3 +33,69 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
   // en-CA formats as YYYY-MM-DD.
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
+
+const LOCAL_DATETIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+/** Wall-clock parts of an instant in a timezone. */
+function zonedParts(ms: number, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).formatToParts(new Date(ms));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  return { y: get("year"), mo: get("month"), d: get("day"), h: get("hour"), mi: get("minute") };
+}
+
+/**
+ * Instant (UTC ISO string) → "YYYY-MM-DDTHH:mm" wall-clock time in a timezone,
+ * the format of <input type="datetime-local">.
+ */
+export function utcToZonedLocal(iso: string, timeZone: string): string {
+  const p = zonedParts(new Date(iso).getTime(), timeZone);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${p.y}-${pad(p.mo)}-${pad(p.d)}T${pad(p.h)}:${pad(p.mi)}`;
+}
+
+/**
+ * "YYYY-MM-DDTHH:mm" wall-clock time in a timezone → UTC ISO string.
+ * Returns null for malformed input and for local times that don't exist
+ * (the hour skipped when DST starts). For the repeated hour when DST ends,
+ * the earlier instant is used.
+ */
+export function zonedLocalToUtc(local: string, timeZone: string): string | null {
+  const m = LOCAL_DATETIME.exec(local);
+  if (!m) return null;
+  const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  const asUtc = Date.UTC(y, mo - 1, d, h, mi);
+  // Date.UTC silently rolls over (Feb 30 → Mar 2, month 13 → January), so
+  // require every component to survive the round trip.
+  const check = new Date(asUtc);
+  if (
+    check.getUTCFullYear() !== y ||
+    check.getUTCMonth() !== mo - 1 ||
+    check.getUTCDate() !== d ||
+    check.getUTCHours() !== h ||
+    check.getUTCMinutes() !== mi
+  ) {
+    return null;
+  }
+
+  // offset(t) = wall-clock(t) - t. Try the offsets in effect around this
+  // moment and keep candidates whose wall-clock time matches the input.
+  const offsetAt = (t: number) => {
+    const p = zonedParts(t, timeZone);
+    return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi) - t;
+  };
+  const day = 24 * 60 * 60 * 1000;
+  const offsets = new Set([offsetAt(asUtc - day), offsetAt(asUtc), offsetAt(asUtc + day)]);
+  const matches = [...offsets]
+    .map((off) => asUtc - off)
+    .filter((t) => offsetAt(t) === asUtc - t)
+    .sort((a, b) => a - b);
+  return matches.length > 0 ? new Date(matches[0]).toISOString() : null;
+}

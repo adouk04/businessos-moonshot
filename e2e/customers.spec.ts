@@ -1,14 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { registerAndOnboard } from "./helpers";
-
-async function createCustomer(page: Page, c: { name: string; email?: string; phone?: string }) {
-  await page.goto("/customers/new");
-  await page.getByLabel("Name", { exact: true }).fill(c.name);
-  if (c.email) await page.getByLabel("Email (optional)").fill(c.email);
-  if (c.phone) await page.getByLabel("Phone (optional)").fill(c.phone);
-  await page.getByRole("button", { name: "Create customer" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: c.name })).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { createCustomer, registerAndOnboard } from "./helpers";
 
 test("customers: validate, create, view profile, edit", async ({ page }) => {
   await registerAndOnboard(page, "cust");

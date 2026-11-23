@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCalendarDate, formatDateTime, todayIn } from "./dates";
+import { formatCalendarDate, formatDateTime, todayIn, utcToZonedLocal, zonedLocalToUtc } from "./dates";
 
 describe("formatDateTime", () => {
   it("renders in the business timezone, not UTC", () => {
@@ -25,5 +25,35 @@ describe("todayIn", () => {
     const now = new Date("2026-11-23T02:30:00Z");
     expect(todayIn("America/Los_Angeles", now)).toBe("2026-11-22");
     expect(todayIn("UTC", now)).toBe("2026-11-23");
+  });
+});
+
+describe("zonedLocalToUtc / utcToZonedLocal", () => {
+  const LA = "America/Los_Angeles";
+
+  it("converts wall-clock time in the business timezone to UTC", () => {
+    expect(zonedLocalToUtc("2026-12-01T10:00", LA)).toBe("2026-12-01T18:00:00.000Z"); // PST, UTC-8
+    expect(zonedLocalToUtc("2026-07-01T10:00", LA)).toBe("2026-07-01T17:00:00.000Z"); // PDT, UTC-7
+    expect(zonedLocalToUtc("2026-12-01T10:00", "UTC")).toBe("2026-12-01T10:00:00.000Z");
+  });
+
+  it("handles the DST boundaries", () => {
+    // 2026-03-08 02:30 does not exist in Los Angeles (clocks jump 2:00 -> 3:00).
+    expect(zonedLocalToUtc("2026-03-08T02:30", LA)).toBeNull();
+    expect(zonedLocalToUtc("2026-03-08T03:30", LA)).toBe("2026-03-08T10:30:00.000Z");
+    // 2026-11-01 01:30 happens twice; the earlier (PDT) instant is used.
+    expect(zonedLocalToUtc("2026-11-01T01:30", LA)).toBe("2026-11-01T08:30:00.000Z");
+  });
+
+  it("rejects malformed or impossible input", () => {
+    for (const bad of ["", "2026-12-01", "2026-12-01 10:00", "2026-02-30T10:00", "2026-13-01T10:00", "2026-12-01T24:00", "2026-12-01T10:60"]) {
+      expect(zonedLocalToUtc(bad, LA)).toBeNull();
+    }
+  });
+
+  it("round-trips", () => {
+    for (const local of ["2026-12-01T10:00", "2026-07-04T23:45", "2026-03-08T03:00", "2026-11-01T01:30"]) {
+      expect(utcToZonedLocal(zonedLocalToUtc(local, LA)!, LA)).toBe(local);
+    }
   });
 });

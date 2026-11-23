@@ -49,6 +49,11 @@ async function CustomerProfile({ params }: { params: Params }) {
         description={archived ? "Archived: hidden from lists and booking. History is kept." : undefined}
         actions={
           <>
+            {!archived && (
+              <Link href={`/appointments/new?customer=${customer.id}`} className={buttonVariants()}>
+                Book appointment
+              </Link>
+            )}
             <Link href={`/customers/${customer.id}/edit`} className={buttonVariants({ variant: "outline" })}>
               Edit
             </Link>

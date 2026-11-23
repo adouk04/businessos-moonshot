@@ -23,3 +23,22 @@ export async function registerAndOnboard(page: Page, label: string, businessName
   await expect(page).toHaveURL(/\/dashboard$/);
   return { email, password: E2E_PASSWORD, businessName };
 }
+
+export async function createService(page: Page, s: { name: string; price: string; minutes: string }) {
+  await page.goto("/services/new");
+  await page.getByLabel("Service name").fill(s.name);
+  await page.getByLabel("Price ($)").fill(s.price);
+  await page.getByLabel("Duration (minutes)").fill(s.minutes);
+  await page.getByRole("button", { name: "Create service" }).click();
+  await expect(page).toHaveURL(/\/services$/);
+}
+
+/** Creates a customer and leaves the page on their profile. */
+export async function createCustomer(page: Page, c: { name: string; email?: string; phone?: string }) {
+  await page.goto("/customers/new");
+  await page.getByLabel("Name", { exact: true }).fill(c.name);
+  if (c.email) await page.getByLabel("Email (optional)").fill(c.email);
+  if (c.phone) await page.getByLabel("Phone (optional)").fill(c.phone);
+  await page.getByRole("button", { name: "Create customer" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: c.name })).toBeVisible();
+}
