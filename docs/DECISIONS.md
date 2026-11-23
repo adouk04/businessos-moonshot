@@ -76,3 +76,15 @@ Format: **Context → Decision → Consequences.** Add new ADRs at the bottom; n
 - Under `cacheComponents`, session reads sit behind `<Suspense>` (layout `Gate`, onboarding `Gate`).
 - Sign-in returns one generic error for wrong password or unknown email. Sign-up maps known error codes to friendly messages and logs only the error code.
 - Onboarding uses the `create_business()` security-definer RPC, so business and owner membership are created atomically; direct inserts into `businesses` / `business_members` are denied by RLS.
+
+## ADR-011: Operations integrity and page structure (2026-11-22)
+**Context:** Milestone 2 adds CRUD for services, customers, appointments and transactions on top of migration 0001.
+**Decisions:**
+- **Archive, don't delete.** Appointment and sale foreign keys have no `on delete` action, so deleting a customer or service with history fails. Services are deactivated (`is_active`); customers get `archived_at` (migration 0002). The UI offers no hard delete in the MVP.
+- **`completed_at` iff `status = 'completed'`**, enforced by a check constraint (0002) and produced by the pure `transitionAppointment()` in `src/domain/appointments/status.ts`.
+- **A sale linked to an appointment belongs to that appointment's customer.** A trigger (0002) fills `customer_id` from the appointment when omitted and rejects a mismatch with `23514`.
+- **Business timezone is not validated in the DB** (a CHECK cannot query `pg_timezone_names`); validate with `Intl` in Zod when the Settings page edits it.
+- **Page structure under Cache Components + Partial Prefetching:** each module page renders a static shell (`PageHeader`) and puts the data-reading component (which calls `requireBusiness()` itself) inside its own `<Suspense>`. The layout's boundary does not cover client navigations, and Next's dev "instant navigation" validation warns otherwise. Client hooks that read the URL (`usePathname`) also sit behind Suspense.
+- `createClient()` (server) calls `connection()` first: all user-scoped DB access is per request, and this stops supabase-js clock reads from being reported as blocking prerenders.
+- Form field names equal Zod schema keys (e.g. `priceCents` holds dollar text that the schema converts to cents) so field errors map without translation.
+- Records not found, malformed IDs, and other businesses' IDs all render the same `(app)/not-found.tsx` (RLS makes them indistinguishable). Streaming means the HTTP status is 200; tests assert the UI.

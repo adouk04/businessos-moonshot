@@ -25,11 +25,12 @@ Today at time of writing: Nov 15, 2026 (22 days to demo). Check items off only w
 - [x] Onboarding: create business via `create_business()` RPC
 - [x] Landing page for signed-out users
 - [x] **Tests:** RLS isolation (two tenants, every table), composite FK rejection, form validation, e2e sign-up → onboarding → dashboard
-- [ ] Update CLAUDE.md status + DEVLOG
+- [x] Update CLAUDE.md status + DEVLOG
 
 ## Milestone 2: Operations (target Nov 22-30; Thanksgiving Nov 26)
-- [ ] Domain: appointment status transitions (+ tests)
-- [ ] Services CRUD (price in cents, duration, active toggle)
+- [x] Domain: appointment status transitions (+ tests)
+- [x] Services CRUD (price in cents, duration, active toggle)
+- [~] Migration 0002: customer archiving, `completed_at` check, sale/appointment customer trigger (written + tests; needs applying)
 - [ ] Customers CRUD, search/filter, profile with history
 - [ ] Appointments: create, status updates, upcoming/past list
 - [ ] Transactions: record sale (optional appointment link), record expense (category), history + date filter

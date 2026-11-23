@@ -1,5 +1,6 @@
--- BusinessOS initial schema (DRAFT: not yet applied to any database).
--- Status: designed in the scaffold phase; will be applied and tested in Phase 1.
+-- BusinessOS initial schema. Applied to the hosted dev project on 2026-11-15;
+-- isolation verified by src/server/db/rls.integration.test.ts.
+-- Do not edit applied migrations; add a new numbered file instead.
 -- See docs/ARCHITECTURE.md for the rationale behind each decision.
 --
 -- Conventions:

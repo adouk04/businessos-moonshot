@@ -99,3 +99,23 @@ Chronological. Newest entries at the bottom. Each entry: work completed, decisio
 - Repo visibility set to public so the portfolio link works for reviewers.
 - At the owner's request, removed `.env.example`. The required variable names are now documented in README.md. Nothing else changes: `.env.local` stays git-ignored.
 
+
+---
+
+## 2026-11-22: Session 2: Milestone 2 begins (status rules, services, migration 0002)
+
+**Problem found:** the hosted Supabase project had paused (free tier, 7 days idle); its hostname stopped resolving and the integration tests failed with `fetch failed`. Owner restored it; all 23 tests passed again. Risk for the demo: open the project at least a day before Dec 7.
+
+**Work completed**
+- `src/domain/appointments/status.ts`: transition table from ARCHITECTURE §6, idempotent same-status no-op, `completedAt` derived with the status. Full 4×4 matrix tested.
+- Services CRUD: list (active first), create, edit (prefilled with exact cents), activate/deactivate. Zod `serviceSchema` (dollar text → cents, whole minutes 1–1440). Shared `FormField`, `EmptyState`, `ListSkeleton`; shadcn `table`; `centsToDollarInput()` money helper.
+- `(app)/not-found.tsx` for missing/foreign records.
+- Fixed: sidebar `usePathname()` outside Suspense broke the build for the first dynamic route; `Date.now()` prerender warnings from supabase-js in the session reads (now `connection()` in `createClient()`).
+- Wrote migration `0002_operations_integrity.sql` (customer `archived_at`, `completed_at` check, sale/appointment customer trigger) and 3 integration tests for it. See ADR-011.
+
+**Tests performed**
+- typecheck, lint, build: pass.
+- Vitest: 49 passed; the 3 new 0002 integration tests fail as expected because 0002 is not applied yet.
+- Playwright `e2e/services.spec.ts`: 4/4 (desktop + mobile), no instant-navigation warnings. Full suite earlier in the session: 20 passed + the 2 not-found tests, since fixed.
+
+**Next steps:** owner applies 0002; then customers CRUD + search, appointments, transactions.
