@@ -30,9 +30,9 @@ Today at time of writing: Nov 15, 2026 (22 days to demo). Check items off only w
 ## Milestone 2: Operations (target Nov 22-30; Thanksgiving Nov 26)
 - [x] Domain: appointment status transitions (+ tests)
 - [x] Services CRUD (price in cents, duration, active toggle)
-- [~] Migration 0002: customer archiving, `completed_at` check, sale/appointment customer trigger (written + tests; needs applying)
-- [ ] Customers CRUD, search/filter, profile with history
-- [ ] Appointments: create, status updates, upcoming/past list
+- [x] Migration 0002: customer archiving, `completed_at` check, sale/appointment customer trigger (applied; 3 integration tests)
+- [x] Customers CRUD, search/filter, archive, profile with history
+- [x] Appointments: create, status updates, upcoming/past list (business-timezone, DST-safe)
 - [ ] Transactions: record sale (optional appointment link), record expense (category), history + date filter
 - [ ] Duplicate-sale prevention tested at DB and UI level
 - [ ] Domain: finance metrics (+ tests against hand-computed fixtures)

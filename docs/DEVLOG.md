@@ -119,3 +119,25 @@ Chronological. Newest entries at the bottom. Each entry: work completed, decisio
 - Playwright `e2e/services.spec.ts`: 4/4 (desktop + mobile), no instant-navigation warnings. Full suite earlier in the session: 20 passed + the 2 not-found tests, since fixed.
 
 **Next steps:** owner applies 0002; then customers CRUD + search, appointments, transactions.
+
+---
+
+## 2026-11-22: Session 2 (cont.): migration 0002 applied; customers and appointments
+
+**Work completed**
+- Owner applied 0002; its 3 integration tests pass (52/52 at that point).
+- Customers: create/edit, case-insensitive search on name/email/phone (`toSearchTerm()` strips PostgREST filter syntax and wildcards before the `or()` filter), archive/unarchive with "Show archived", profile with appointment and sale history, "Book appointment" shortcut.
+- Appointments: booking form (active customers and services only, verified server-side; price snapshotted from the service on the server), upcoming/past views, status buttons driven by `nextStatuses()`, compare-and-set status update via `transitionAppointment()`. Completing never records a sale.
+- `src/lib/dates.ts`: display in the business timezone, date-only formatting that never shifts, `zonedLocalToUtc()` / `utcToZonedLocal()` for datetime-local input (rejects the skipped DST hour; picks the earlier instant for the repeated hour).
+
+**Tests performed**
+- typecheck, lint, build: pass.
+- Vitest: 73 passed (domain, schemas, money, dates incl. DST, search sanitizer, live-DB RLS + 0002 constraints).
+- Playwright full suite: 32 passed (desktop + mobile), including services, customers (search, injection attempt neutralized, archive), appointments (profile preselect, price snapshot survives a service price edit, cancel → reopen → complete, completed is final, no sale created, past view, no-show → completed correction, empty prerequisites).
+
+**Known / not tested**
+- Dev-only warning: "/dashboard: Could not validate `instant`" when the layout redirects (likely the no-business redirect test). Harmless; revisit with the dashboard rewrite.
+- Business timezone is always the default (America/Los_Angeles) until Settings can edit it; other timezones are covered only by unit tests.
+- No pagination: lists cap at 100–200 rows (fine for MVP volumes).
+
+**Next steps:** transactions (record sale with optional appointment link and explicit confirmation for non-completed appointments; expenses with category; history with date filter), then finance metrics domain + dashboard.
