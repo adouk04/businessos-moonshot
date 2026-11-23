@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCents, parseDollarsToCents } from "./money";
+import { centsToDollarInput, formatCents, parseDollarsToCents } from "./money";
 
 describe("formatCents", () => {
   it("formats integer cents as USD", () => {
@@ -32,6 +32,21 @@ describe("parseDollarsToCents", () => {
   it("rejects invalid input", () => {
     for (const bad of ["", "abc", "-5", "1.234", "1..2", "$", "1e3"]) {
       expect(parseDollarsToCents(bad)).toBeNull();
+    }
+  });
+});
+
+describe("centsToDollarInput", () => {
+  it("formats cents as plain dollar text without float math", () => {
+    expect(centsToDollarInput(4550)).toBe("45.50");
+    expect(centsToDollarInput(7)).toBe("0.07");
+    expect(centsToDollarInput(123456)).toBe("1234.56");
+    expect(centsToDollarInput(0)).toBe("0.00");
+  });
+
+  it("round-trips with parseDollarsToCents", () => {
+    for (const cents of [0, 1, 99, 100, 1999, 123456]) {
+      expect(parseDollarsToCents(centsToDollarInput(cents))).toBe(cents);
     }
   });
 });

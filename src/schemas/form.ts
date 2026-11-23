@@ -10,6 +10,16 @@ export type FormState = {
   values?: Record<string, string>;
 } | undefined;
 
+/** Read named text fields from FormData as strings ("" when missing). */
+export function readForm<K extends string>(formData: FormData, keys: readonly K[]): Record<K, string> {
+  const out = {} as Record<K, string>;
+  for (const key of keys) {
+    const v = formData.get(key);
+    out[key] = typeof v === "string" ? v : "";
+  }
+  return out;
+}
+
 export function fieldErrors(error: z.ZodError): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const issue of error.issues) {

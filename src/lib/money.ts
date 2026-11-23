@@ -34,3 +34,14 @@ function assertSafeCents(cents: number): void {
     throw new TypeError(`Money must be an integer number of cents, got ${cents}`);
   }
 }
+
+/**
+ * Integer cents as plain dollar text for form inputs, e.g. 4550 -> "45.50".
+ * Round-trips with parseDollarsToCents for non-negative values.
+ */
+export function centsToDollarInput(cents: number): string {
+  assertSafeCents(cents);
+  const sign = cents < 0 ? "-" : "";
+  const abs = Math.abs(cents);
+  return `${sign}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
+}
