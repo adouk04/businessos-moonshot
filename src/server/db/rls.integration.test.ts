@@ -203,4 +203,65 @@ describe.skipIf(!enabled)("business-level isolation (RLS)", () => {
     const rpc = await anon.rpc("create_business", { p_name: "Nope", p_industry: "other" });
     expect(rpc.error).not.toBeNull();
   });
+
+  // --- Migration 0002 (operations integrity) ---
+
+  it("completed_at must be set exactly when status is completed", async () => {
+    const cust = await insertCustomer(A, "Timing");
+    const svc = await insertService(A);
+    const appt = await insertAppointment(A, cust, svc);
+    expect(appt.error).toBeNull();
+    const id = appt.data!.id as string;
+
+    const noTimestamp = await A.client.from("appointments").update({ status: "completed" }).eq("id", id);
+    expect(noTimestamp.error?.code).toBe("23514");
+    const strayTimestamp = await A.client
+      .from("appointments")
+      .update({ completed_at: new Date().toISOString() })
+      .eq("id", id);
+    expect(strayTimestamp.error?.code).toBe("23514");
+    const both = await A.client
+      .from("appointments")
+      .update({ status: "completed", completed_at: new Date().toISOString() })
+      .eq("id", id);
+    expect(both.error).toBeNull();
+  });
+
+  it("a sale linked to an appointment inherits, and must match, its customer", async () => {
+    const owner = await insertCustomer(A, "Owner of appt");
+    const other = await insertCustomer(A, "Someone else");
+    const svc = await insertService(A);
+    const a1 = (await insertAppointment(A, owner, svc)).data!.id as string;
+    const a2 = (await insertAppointment(A, owner, svc)).data!.id as string;
+
+    const mismatch = await A.client.from("transactions").insert({
+      business_id: A.businessId,
+      kind: "sale",
+      amount_cents: 3000,
+      occurred_on: "2026-12-01",
+      appointment_id: a1,
+      customer_id: other,
+    });
+    expect(mismatch.error?.code).toBe("23514");
+
+    const inferred = await A.client
+      .from("transactions")
+      .insert({ business_id: A.businessId, kind: "sale", amount_cents: 3000, occurred_on: "2026-12-01", appointment_id: a2 })
+      .select("customer_id")
+      .single();
+    expect(inferred.error).toBeNull();
+    expect(inferred.data?.customer_id).toBe(owner);
+  });
+
+  it("customers can be archived (archived_at column exists and is writable)", async () => {
+    const cust = await insertCustomer(A, "Archive me");
+    const r = await A.client
+      .from("customers")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", cust)
+      .select("archived_at")
+      .single();
+    expect(r.error).toBeNull();
+    expect(r.data?.archived_at).not.toBeNull();
+  });
 });
