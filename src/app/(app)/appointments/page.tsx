@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/appointments/status-badge";
 import { EmptyState } from "@/components/empty-state";
 import { ListSkeleton } from "@/components/list-skeleton";
 import { PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -116,10 +117,23 @@ async function AppointmentsContent({ searchParams }: { searchParams: SearchParam
                   <TableCell>{a.serviceName}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatCents(a.priceCents)}</TableCell>
                   <TableCell>
-                    <StatusBadge status={a.status} />
+                    <div className="flex flex-wrap gap-1">
+                      <StatusBadge status={a.status} />
+                      {a.hasSale && <Badge variant="secondary">Paid</Badge>}
+                    </div>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
+                      {/* Payment is explicit and separate from status (PRD M4/M5). */}
+                      {!a.hasSale && a.status !== "scheduled" && (
+                        <Link
+                          href={`/finances/sales/new?appointment=${a.id}`}
+                          className={buttonVariants({ variant: "outline", size: "sm" })}
+                          aria-label={`Record sale: ${a.customer.name}, ${a.serviceName}`}
+                        >
+                          Record sale
+                        </Link>
+                      )}
                       {nextStatuses(a.status).map((to) => (
                         <form key={to} action={setAppointmentStatusAction}>
                           <input type="hidden" name="id" value={a.id} />

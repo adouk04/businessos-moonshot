@@ -49,7 +49,7 @@ test("appointments: book from a profile, price snapshot, status changes", async 
   await expect(page.getByRole("row", { name: /Carlos Diaz/ }).getByRole("button")).toHaveCount(0);
 
   // Completing did not record a sale; the profile shows the visit.
-  await page.getByRole("link", { name: "Carlos Diaz" }).click();
+  await page.getByRole("link", { name: "Carlos Diaz", exact: true }).click();
   await expect(page.getByText("No sales recorded yet.")).toBeVisible();
   await expect(page.getByRole("row", { name: /Beard trim/ })).toContainText("Completed");
 });

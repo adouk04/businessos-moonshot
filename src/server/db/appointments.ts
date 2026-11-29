@@ -15,6 +15,7 @@ export type AppointmentListItem = {
   notes: string;
   customer: { id: string; name: string };
   serviceName: string;
+  hasSale: boolean;
 };
 
 function fail(op: string, error: { code?: string }): never {
@@ -30,7 +31,7 @@ export async function listAppointments(
   const supabase = await createClient();
   let q = supabase
     .from("appointments")
-    .select("id, starts_at, status, price_cents, notes, customers ( id, name ), services ( name )")
+    .select("id, starts_at, status, price_cents, notes, customers ( id, name ), services ( name ), transactions ( kind )")
     .eq("business_id", businessId);
   const now = opts.now.toISOString();
   q = opts.view === "upcoming" ? q.gte("starts_at", now) : q.lt("starts_at", now);
@@ -40,6 +41,7 @@ export async function listAppointments(
   return data.map((a) => {
     const customer = a.customers as unknown as { id: string; name: string } | null;
     const service = a.services as unknown as { name: string } | null;
+    const txns = (a.transactions as unknown as { kind: string }[] | null) ?? [];
     return {
       id: a.id as string,
       startsAt: a.starts_at as string,
@@ -48,6 +50,7 @@ export async function listAppointments(
       notes: a.notes as string,
       customer: customer ?? { id: "", name: "—" },
       serviceName: service?.name ?? "—",
+      hasSale: txns.some((t) => t.kind === "sale"),
     };
   });
 }
