@@ -88,3 +88,11 @@ Format: **Context → Decision → Consequences.** Add new ADRs at the bottom; n
 - `createClient()` (server) calls `connection()` first: all user-scoped DB access is per request, and this stops supabase-js clock reads from being reported as blocking prerenders.
 - Form field names equal Zod schema keys (e.g. `priceCents` holds dollar text that the schema converts to cents) so field errors map without translation.
 - Records not found, malformed IDs, and other businesses' IDs all render the same `(app)/not-found.tsx` (RLS makes them indistinguishable). Streaming means the HTTP status is 200; tests assert the UI.
+
+## ADR-012: Ledger, totals and dashboard (2026-11-29)
+- **Totals never depend on a list limit.** `ledgerForRange()` pages through the Supabase API (1000-row cap per response) so revenue/expense totals include every row; tables are limited separately and say so.
+- **Payment stays explicit.** A sale links to an appointment optionally; the server takes the customer from the appointment; a non-completed appointment needs an explicit confirmation checkbox; duplicates are prevented by the 0001 unique index and shown as a friendly message (23505). "Record sale" is offered only for appointments that are no longer scheduled.
+- **Report ranges** are inclusive calendar dates in the business timezone: presets (month to date, last 30 days, year to date) or a validated custom range (up to about 10 years); invalid ranges fall back to this month with a visible message. Appointment counts use `[startOfDayUtc(from), startOfDayUtc(to + 1))` in the business timezone.
+- **Empty data shows real zeros** ($0.00 totals, 0 appointments) but an undefined average shows "—"; the chart shows an empty state instead of an empty plot.
+- **"Appointments" KPI excludes cancelled** (shown in the hint). **Top services** count only sales linked to an appointment, with a note giving the number of unlinked sales.
+- **Chart:** grouped bars for revenue and expenses on one axis (same unit), daily for ranges up to 92 days, else monthly. Colors are the dataviz reference palette slots 1-2 with separate dark-mode steps, validated with the palette script against the card surfaces (light: orange is below 3:1 contrast, so the table view is always available).

@@ -27,17 +27,17 @@ Today at time of writing: Nov 15, 2026 (22 days to demo). Check items off only w
 - [x] **Tests:** RLS isolation (two tenants, every table), composite FK rejection, form validation, e2e sign-up → onboarding → dashboard
 - [x] Update CLAUDE.md status + DEVLOG
 
-## Milestone 2: Operations (target Nov 22-30; Thanksgiving Nov 26)
+## Milestone 2: Operations (target Nov 22-30; Thanksgiving Nov 26) ✅ (Nov 29)
 - [x] Domain: appointment status transitions (+ tests)
 - [x] Services CRUD (price in cents, duration, active toggle)
 - [x] Migration 0002: customer archiving, `completed_at` check, sale/appointment customer trigger (applied; 3 integration tests)
 - [x] Customers CRUD, search/filter, archive, profile with history
 - [x] Appointments: create, status updates, upcoming/past list (business-timezone, DST-safe)
-- [ ] Transactions: record sale (optional appointment link), record expense (category), history + date filter
-- [ ] Duplicate-sale prevention tested at DB and UI level
-- [ ] Domain: finance metrics (+ tests against hand-computed fixtures)
-- [ ] Dashboard: KPIs, date filter, revenue trend (Recharts), top services, recent activity, empty state
-- [ ] e2e: add service + customer → schedule → complete → record sale → dashboard totals match
+- [x] Transactions: record sale (optional appointment link), record expense (category), history + date filter
+- [x] Duplicate-sale prevention tested at DB and UI level
+- [x] Domain: finance metrics (+ tests against hand-computed fixtures)
+- [x] Dashboard: KPIs, date filter, revenue trend (Recharts), top services, recent activity, empty state
+- [x] e2e: add service + customer → schedule → complete → record sale → dashboard totals match
 
 ## Milestone 3: Intelligence (target Dec 1-5)
 - [ ] Domain: inactive-customer detection (+ boundary tests) and Opportunities page with explanations

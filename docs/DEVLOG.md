@@ -141,3 +141,29 @@ Chronological. Newest entries at the bottom. Each entry: work completed, decisio
 - No pagination: lists cap at 100–200 rows (fine for MVP volumes).
 
 **Next steps:** transactions (record sale with optional appointment link and explicit confirmation for non-completed appointments; expenses with category; history with date filter), then finance metrics domain + dashboard.
+
+---
+
+## 2026-11-29: Session 3: sales, expenses, finance metrics, dashboard (Milestone 2 complete)
+
+**Work completed**
+- `src/lib/calendar.ts` (timezone-free date arithmetic) and `src/domain/finance` (summary, half-up average, zero-filled day/month trend, top services, appointment counts, range presets), tested against hand-computed fixtures.
+- Sales and expenses: record sale (walk-in or linked to an appointment, amount/date prefilled from the appointment, confirmation for non-completed appointments, duplicate and mismatch errors mapped to friendly messages), record expense with category, `/finances` with date range, totals and history. Appointments list shows "Paid" and a "Record sale" link.
+- Dashboard: six KPIs, date filter, revenue/expense chart with tooltip and table view, top services, recent activity. Rendered and inspected screenshots (desktop/mobile, light/dark, hover); changed mobile KPIs to two columns after review.
+- Decisions: ADR-012.
+
+**Problems found (and fixed)**
+- Totals initially came from the limited list query; moved to a paged full-ledger query (the Supabase API also caps responses at 1000 rows).
+- Test issues: substring matching of accessible names ("Carlos Diaz" vs "Record sale: Carlos Diaz...", "To" vs "Toggle dark mode"), reading `page.url()` before navigation finished. Range inputs renamed to "Start date"/"End date"; dashboard lists given accessible names.
+
+**Tests performed**
+- typecheck, lint, build: pass.
+- Vitest: 100 passed (incl. live-DB RLS).
+- Playwright: 38 passed (desktop + mobile), including the Milestone 2 core flow with hand-computed dashboard totals.
+
+**Known gaps / not tested**
+- Transactions can't be edited or deleted yet (a mistaken entry stays). Recommend delete-with-confirmation before the demo.
+- Dev-only warning on `/dashboard` ("Could not validate `instant`") when the layout redirects; harmless.
+- Business timezone still fixed at the default until Settings exists.
+
+**Next steps:** Milestone 3: inactive-customer detection (Opportunities) and the pricing simulator first, then experiments and business memory. Deploy a first version to Vercel (needs owner approval) and write the seed script.
