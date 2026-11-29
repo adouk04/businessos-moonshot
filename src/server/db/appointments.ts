@@ -106,3 +106,27 @@ export async function updateAppointmentStatus(
   if (error) fail("updateStatus", error);
   return (data ?? []).length > 0;
 }
+
+/**
+ * Status of every appointment starting in [startIso, endIso), for counts.
+ * Paged because the Supabase API caps each response (1000 rows by default).
+ */
+export async function appointmentStatusesBetween(businessId: string, startIso: string, endIso: string) {
+  const supabase = await createClient();
+  const PAGE = 1000;
+  const statuses: string[] = [];
+  for (let offset = 0; ; offset += PAGE) {
+    const { data, error } = await supabase
+      .from("appointments")
+      .select("status")
+      .eq("business_id", businessId)
+      .gte("starts_at", startIso)
+      .lt("starts_at", endIso)
+      .order("id")
+      .range(offset, offset + PAGE - 1);
+    if (error) fail("statusesBetween", error);
+    statuses.push(...data.map((r) => r.status as string));
+    if (data.length < PAGE) break;
+  }
+  return statuses;
+}

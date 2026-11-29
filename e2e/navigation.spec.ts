@@ -3,11 +3,15 @@ import { registerAndOnboard } from "./helpers";
 
 // Navigation smoke tests for the authenticated shell.
 
-test("dashboard shows no fabricated numbers", async ({ page }) => {
+test("a new business's dashboard shows real zeros and no fabricated data", async ({ page }) => {
   await registerAndOnboard(page, "dash");
   await expect(page.getByRole("heading", { name: "Dashboard", level: 1 })).toBeVisible();
   await expect(page.getByText("Total revenue")).toBeVisible();
-  await expect(page.getByText("—")).toHaveCount(6);
+  // Totals over no records are genuinely $0.00; an average of nothing is undefined ("—").
+  await expect(page.getByText("$0.00")).toHaveCount(3);
+  await expect(page.getByText("—", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("No sales or expenses recorded in this period.")).toBeVisible();
+  await expect(page.getByText("Nothing recorded yet.")).toBeVisible();
 });
 
 test("navigation reaches every module", async ({ page, isMobile }) => {

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatCalendarDate, formatDateTime, todayIn, utcToZonedLocal, zonedLocalToUtc } from "./dates";
+import {
+  formatCalendarDate,
+  formatChartKey,
+  formatDateTime,
+  startOfDayUtc,
+  todayIn,
+  utcToZonedLocal,
+  zonedLocalToUtc,
+} from "./dates";
 
 describe("formatDateTime", () => {
   it("renders in the business timezone, not UTC", () => {
@@ -55,5 +63,24 @@ describe("zonedLocalToUtc / utcToZonedLocal", () => {
     for (const local of ["2026-12-01T10:00", "2026-07-04T23:45", "2026-03-08T03:00", "2026-11-01T01:30"]) {
       expect(utcToZonedLocal(zonedLocalToUtc(local, LA)!, LA)).toBe(local);
     }
+  });
+});
+
+describe("startOfDayUtc", () => {
+  it("is local midnight in the business timezone", () => {
+    expect(startOfDayUtc("2026-12-01", "America/Los_Angeles")).toBe("2026-12-01T08:00:00.000Z");
+    expect(startOfDayUtc("2026-07-01", "America/Los_Angeles")).toBe("2026-07-01T07:00:00.000Z");
+  });
+
+  it("uses the first valid time when midnight is skipped by DST", () => {
+    // Santiago, Chile springs forward at 00:00 -> 01:00 (2026-09-06).
+    expect(startOfDayUtc("2026-09-06", "America/Santiago")).toBe("2026-09-06T04:00:00.000Z");
+  });
+});
+
+describe("formatChartKey", () => {
+  it("formats day and month keys", () => {
+    expect(formatChartKey("2026-11-03")).toBe("Nov 3");
+    expect(formatChartKey("2026-11")).toBe("Nov 2026");
   });
 });

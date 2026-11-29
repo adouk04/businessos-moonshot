@@ -128,3 +128,14 @@
     @apply font-sans;
   }
 }
+/* Chart series colors (dataviz reference palette, slots 1-2), validated with
+   the palette script against the card surface in each mode. Dark uses the
+   palette's dark steps, not an automatic inversion. */
+:root {
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
+.dark {
+  --series-1: #338ced;
+  --series-2: #e76624;
+}

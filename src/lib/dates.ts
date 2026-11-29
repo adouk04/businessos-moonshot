@@ -99,3 +99,27 @@ export function zonedLocalToUtc(local: string, timeZone: string): string | null 
     .sort((a, b) => a - b);
   return matches.length > 0 ? new Date(matches[0]).toISOString() : null;
 }
+
+/**
+ * The instant a calendar day starts in a timezone, as a UTC ISO string. In
+ * zones where DST begins at midnight that minute doesn't exist, so the day
+ * starts at the first valid time (tried hour by hour).
+ */
+export function startOfDayUtc(date: string, timeZone: string): string {
+  for (let h = 0; h < 4; h++) {
+    const iso = zonedLocalToUtc(`${date}T${String(h).padStart(2, "0")}:00`, timeZone);
+    if (iso) return iso;
+  }
+  throw new RangeError(`No valid start of day for ${date} in ${timeZone}`);
+}
+
+/** Short chart labels: "2026-11-03" -> "Nov 3"; "2026-11" -> "Nov 2026". */
+export function formatChartKey(key: string): string {
+  const [y, m, d] = key.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d ?? 1, 12));
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    ...(d ? { day: "numeric" } : { year: "numeric" }),
+  }).format(date);
+}

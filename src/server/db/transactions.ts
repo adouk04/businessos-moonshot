@@ -30,20 +30,21 @@ type Embedded = {
 };
 const embedded = (row: unknown) => row as Embedded;
 
+/** Transactions in range (or the latest overall when `range` is null), newest first. */
 export async function listTransactions(
   businessId: string,
-  range: DateRange,
+  range: DateRange | null,
   opts: { limit?: number } = {},
 ): Promise<TransactionListItem[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  let q = supabase
     .from("transactions")
     .select(
       "id, kind, amount_cents, occurred_on, category, description, customers ( id, name ), appointments ( services ( id, name ) )",
     )
-    .eq("business_id", businessId)
-    .gte("occurred_on", range.from)
-    .lte("occurred_on", range.to)
+    .eq("business_id", businessId);
+  if (range) q = q.gte("occurred_on", range.from).lte("occurred_on", range.to);
+  const { data, error } = await q
     .order("occurred_on", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(opts.limit ?? 500);
