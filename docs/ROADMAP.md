@@ -40,14 +40,14 @@ Today at time of writing: Nov 15, 2026 (22 days to demo). Check items off only w
 - [x] e2e: add service + customer → schedule → complete → record sale → dashboard totals match
 
 ## Milestone 3: Intelligence (target Dec 1-5)
-- [ ] Domain: inactive-customer detection (+ boundary tests) and Opportunities page with explanations
+- [x] Domain: inactive-customer detection (+ boundary tests) and Opportunities page with explanations
 - [ ] Settings: configurable fallback threshold / minimum visits
-- [ ] Domain: pricing simulator + scenarios (+ tests) and Simulator page with labeled assumptions
+- [x] Domain: pricing simulator + scenarios (+ tests) and Simulator page with labeled assumptions
 - [ ] Experiments: CRUD, status, expected vs actual comparison, causation disclaimer
 - [ ] Business Memory: decision log, optional experiment link
-- [ ] e2e: simulate a price change; create experiment; log decision
+- [ ] e2e: simulate a price change (done); create experiment; log decision
 
-## Milestone 4: Release (Dec 5-7 for demo; Dec 8-13 for submission)
+## Milestone 4: Release (demo on Dec 7 was cancelled; Dec 8-13 for submission)
 - [ ] Seed script for demonstration data (clearly marked demo business)
 - [ ] Security review (RLS audit, env/secret scan, error handling, input validation pass)
 - [ ] Deploy to Vercel + Supabase (**requires owner approval**); smoke test on production

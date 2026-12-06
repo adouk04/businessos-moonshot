@@ -25,11 +25,11 @@ Modular monolith. Layers (see ARCHITECTURE.md §2): `app/` (thin routes) → `co
 ## Repository structure
 
 ```
-src/app/(app)/…     Authenticated shell + module routes (dashboard, customers, appointments, services, finances live; intelligence + settings placeholders)
+src/app/(app)/…     Authenticated shell + module routes (dashboard, customers, appointments, services, finances, opportunities, simulator live; experiments, memory, settings placeholders)
 src/components/     ui/ (shadcn), layout/ (sidebar, mobile nav, theme), shared (page-header, kpi-card, planned-feature)
 src/config/nav.ts   Navigation single source of truth
 src/lib/            money.ts, dates.ts (business-timezone + DST), calendar.ts (YYYY-MM-DD math), search.ts (PostgREST-safe terms), utils.ts
-src/domain/         Pure calculations and rules (appointments/status.ts, finance/metrics.ts, finance/range.ts)
+src/domain/         Pure calculations and rules (appointments/status.ts, finance/, opportunities/inactive.ts, simulation/pricing.ts)
 src/server/         auth/session.ts (requireBusiness), db/<aggregate>.ts, actions/<aggregate>.ts
 src/schemas/        Zod schemas (common.ts: idSchema, dollarsField)
 supabase/migrations/ SQL migrations (applied by the owner in the Supabase SQL editor; never edit an applied one)
@@ -82,7 +82,7 @@ Run `typecheck`, `lint`, `test` before every commit; run `test:e2e` after UI/rou
 
 ## Current status (update every session)
 
-Last updated: 2026-11-29 (Session 3, Milestone 2 complete)
+Last updated: 2026-12-06 (Session 4, Milestone 3 in progress)
 
 | Area | Status |
 |---|---|
@@ -96,13 +96,15 @@ Last updated: 2026-11-29 (Session 3, Milestone 2 complete)
 | Appointments (book, upcoming/past, status changes) | **Implemented, verified** |
 | Sales and expenses (record, history, date filter, duplicate prevention) | **Implemented, verified** |
 | Finance metrics domain + dashboard (KPIs, chart, top services, activity) | **Implemented, verified** |
-| Intelligence features | **Planned** (Milestone 3) |
+| Opportunities (inactive-customer detection + page) | **Implemented, verified** |
+| Decision Simulator (pricing, 3 scenarios) | **Implemented, verified** |
+| Settings, Experiments, Business Memory | **Planned** (Milestone 3) |
 | Seed data, security review, deployment | **Planned** (Milestone 4) |
 
-Tests last run 2026-11-29: typecheck, lint, build pass; Vitest 100/100 (incl. live-DB); Playwright 38/38 (desktop + mobile).
+Tests last run 2026-12-06: typecheck, lint, build pass; Vitest 149/149 (incl. live-DB); Playwright 46/46 (desktop + mobile; 3 first hit the sign-up rate limit and passed on rerun).
 
 Environment: hosted Supabase dev project (free tier: **pauses after 7 idle days**; restore it in the dashboard if tests fail with `fetch failed`). `.env.local` holds URL, anon key, service-role key (service-role used only by integration tests and e2e teardown). Email confirmation is OFF. Tests create and delete `rls-*` / `e2e-*@example.test` users.
 
 Gotchas: avoid bash heredocs containing apostrophes (the shell tool fails to parse them); write files with the file tool. shadcn `Button` with `render={<Link/>}` produces `role="button"`; use `buttonVariants` on a `Link` for navigation. **Page pattern (ADR-011):** static `PageHeader` + data component in its own `<Suspense>`; the data component calls `requireBusiness()`. `notFound()` inside streamed content returns HTTP 200; assert the UI in tests. Don't use the generated `PageProps` type (needs `.next/types`).
 
-**Next task:** Milestone 3: `src/domain/opportunities` (inactive-customer detection per PRD M7: completed visits only, median gap, fallback threshold, explanation text) + Opportunities page; then `src/domain/simulation` (ARCHITECTURE 6a) + Simulator page. Also: transaction delete-with-confirmation, Vercel deploy (owner approval), seed script. Gotcha: the Supabase API caps responses at 1000 rows; page any query whose results feed totals (see `ledgerForRange`). Chart colors are CSS vars `--series-1/2` in globals.css (validated; reuse them).
+**Next task:** Settings page (timezone, `return_interval_fallback_days`, `min_visits_for_interval`; owner only), transaction delete-with-confirmation, seed script, then Experiments and Business Memory (PRD M9/M10). Vercel deploy needs owner approval. Demo on Dec 7 was cancelled; submission Dec 13. Gotchas: the Supabase API caps responses at 1000 rows; page any query whose results feed totals (see `ledgerForRange`). Chart colors are CSS vars `--series-1/2` in globals.css. Running the whole e2e suite repeatedly can hit Supabase's sign-up rate limit (`over_request_rate_limit`); wait and rerun with `--last-failed`. If `tsc` reports stale errors, delete `tsconfig.tsbuildinfo`.

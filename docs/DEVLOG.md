@@ -167,3 +167,31 @@ Chronological. Newest entries at the bottom. Each entry: work completed, decisio
 - Business timezone still fixed at the default until Settings exists.
 
 **Next steps:** Milestone 3: inactive-customer detection (Opportunities) and the pricing simulator first, then experiments and business memory. Deploy a first version to Vercel (needs owner approval) and write the seed script.
+
+---
+
+## 2026-12-06: Session 4: Opportunities and pricing simulator
+
+The Dec 7 demo was cancelled, so the remaining work targets the Dec 13 submission.
+
+**Work completed**
+- `src/domain/opportunities/inactive.ts`: PRD M7 rules (completed visits only, median gap x 1.5, fallback, booked customers excluded, one per customer, last visit's price as an estimate, explanation text), with boundary tests for every rule.
+- Opportunities page: overdue customers with reason, last visit, estimated booking ("estimate, not guaranteed"), and a "Book appointment" link that preselects the customer; a "How customers are flagged" panel shows the business's settings.
+- `src/domain/simulation/pricing.ts`: exact BigInt math per ARCHITECTURE 6a, three scenarios, explicit undefined/any break-even states, tested against hand calculations (including rounding once at the end).
+- Decision Simulator page: GET form (service prices as shortcuts, editable assumptions, validation), results table labeled Hypothetical with assumptions listed, break-even sentence. `src/lib/percent.ts` parses percents to basis points.
+- Decisions: ADR-013.
+
+**Problems found (and fixed)**
+- The Supabase project paused again after 7 idle days (restored by the owner).
+- Stale `tsconfig.tsbuildinfo` kept reporting BigInt errors after raising the target; deleting it fixed it.
+- Zod object refinements don't run while a field is invalid, so the scenario-order error only appears once the fields are valid (test adjusted).
+- Mobile results table overflowed; on phones each measure's name now sits on its own line above the four values.
+- A hydration warning in screenshots came from capturing before hydration, not from the app (it disappears when waiting).
+
+**Tests performed**
+- typecheck, lint, build: pass.
+- Vitest: 149 passed (incl. live-DB RLS).
+- Playwright: 46/46 on desktop and mobile (3 first failed at sign-up with Supabase `over_request_rate_limit` and passed on rerun).
+- Screenshots inspected: both pages, desktop/mobile, light/dark.
+
+**Next steps:** Settings (timezone, fallback, minimum visits), delete-with-confirmation for transactions, seed script, then Experiments and Business Memory; Vercel deploy (owner approval).
