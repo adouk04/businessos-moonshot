@@ -51,7 +51,11 @@ async function OpportunitiesContent() {
           Only completed appointments count as visits. Customers with {settings.minVisitsForInterval} or more visits are
           flagged when their last visit is more than {OVERDUE_MULTIPLIER}x their usual gap (the median). Customers with
           fewer visits use your default of {settings.fallbackDays} days. Customers with a booked upcoming appointment, or
-          only one visit, are not flagged.
+          only one visit, are not flagged.{" "}
+          <Link href="/settings" className="text-foreground underline underline-offset-2">
+            Change these in Settings
+          </Link>
+          .
         </p>
       </CardContent>
     </Card>

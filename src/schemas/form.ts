@@ -6,6 +6,8 @@ export type FormState = {
   errors?: Record<string, string[]>;
   /** Form-level, user-safe message. */
   message?: string;
+  /** Form-level confirmation for forms that stay on the page after saving. */
+  success?: string;
   /** Echoed values (never passwords) so the form can repopulate. */
   values?: Record<string, string>;
 } | undefined;
