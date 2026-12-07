@@ -194,4 +194,9 @@ The Dec 7 demo was cancelled, so the remaining work targets the Dec 13 submissio
 - Playwright: 46/46 on desktop and mobile (3 first failed at sign-up with Supabase `over_request_rate_limit` and passed on rerun).
 - Screenshots inspected: both pages, desktop/mobile, light/dark.
 
-**Next steps:** Settings (timezone, fallback, minimum visits), delete-with-confirmation for transactions, seed script, then Experiments and Business Memory; Vercel deploy (owner approval).
+**Settings (same session)**
+- Settings page: business name, industry, timezone (common US zones first, then every IANA zone), minimum visits and default return window for Opportunities; owner-only save with a confirmation message; account card. Opportunities links to it. ADR-014.
+- Tests: schema/timezone unit tests (incl. DB limits and rejecting "+05:00"), e2e that saves, reloads, and checks the header and the Opportunities rules text.
+- Supabase's sign-up rate limit failed a few e2e tests at registration again on full runs; they pass on rerun.
+
+**Next steps:** delete-with-confirmation for transactions, seed script, then Experiments and Business Memory; Vercel deploy (owner approval). Consider raising the Auth sign-up rate limit for the dev project (owner) or reusing e2e users.

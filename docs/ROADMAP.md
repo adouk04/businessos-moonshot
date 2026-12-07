@@ -41,7 +41,7 @@ Today at time of writing: Nov 15, 2026 (22 days to demo). Check items off only w
 
 ## Milestone 3: Intelligence (target Dec 1-5)
 - [x] Domain: inactive-customer detection (+ boundary tests) and Opportunities page with explanations
-- [ ] Settings: configurable fallback threshold / minimum visits
+- [x] Settings: business profile, timezone, configurable fallback threshold / minimum visits (owner only)
 - [x] Domain: pricing simulator + scenarios (+ tests) and Simulator page with labeled assumptions
 - [ ] Experiments: CRUD, status, expected vs actual comparison, causation disclaimer
 - [ ] Business Memory: decision log, optional experiment link

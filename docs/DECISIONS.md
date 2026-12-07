@@ -103,3 +103,10 @@ Format: **Context → Decision → Consequences.** Add new ADRs at the bottom; n
 - **Simulator math is exact**: integer cents and basis points, computed with BigInt and rounded once at the end (half away from zero). Break-even depends only on price and cost, so it is shown once; the stated demand change is rounded so it still breaks even. Undefined break-even (new price <= variable cost) and "any volume" (current contribution <= 0) are explicit states. Without a cost, contribution equals revenue and the break-even keeps today's revenue.
 - **Simulator state lives in the URL** (GET form, `run=1` marks a submission). Nothing is stored, scenarios can be bookmarked, and the page works without client JavaScript. Default demand assumptions (-15 / -5 / 0%) are visible, editable form values, and scenarios must be ordered (pessimistic <= expected <= optimistic).
 - **TypeScript target raised to ES2020** for BigInt literals (`tsc` is type-check only; Next compiles the code).
+
+## ADR-014: Settings (2026-12-06)
+- **One Settings form** saves the business profile (name, industry), timezone, and the Opportunities thresholds. Limits match the 0001 check constraints (fallback 1-730 days, minimum visits 2-50).
+- **Owner only, enforced in the server action.** RLS (`businesses_update`) lets any member update the row; there is no staff invite flow in the MVP, so every member is an owner today. If staff accounts are added, tighten the policy to owners in a migration.
+- **Timezones are validated by set membership** in `Intl.supportedValuesOf("timeZone")` (+ "UTC"), not by constructing a formatter, which would also accept offsets like "+05:00". Common US zones are listed first.
+- **Changing the timezone** changes how stored appointment instants are displayed and what "today" means; sale/expense dates are calendar dates and do not move. The form says so.
+- After saving, `revalidatePath("/", "layout")` refreshes everything that reads the business (header, dates, Opportunities).

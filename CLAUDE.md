@@ -25,7 +25,7 @@ Modular monolith. Layers (see ARCHITECTURE.md §2): `app/` (thin routes) → `co
 ## Repository structure
 
 ```
-src/app/(app)/…     Authenticated shell + module routes (dashboard, customers, appointments, services, finances, opportunities, simulator live; experiments, memory, settings placeholders)
+src/app/(app)/…     Authenticated shell + module routes (dashboard, customers, appointments, services, finances, opportunities, simulator, settings live; experiments, memory placeholders)
 src/components/     ui/ (shadcn), layout/ (sidebar, mobile nav, theme), shared (page-header, kpi-card, planned-feature)
 src/config/nav.ts   Navigation single source of truth
 src/lib/            money.ts, dates.ts (business-timezone + DST), calendar.ts (YYYY-MM-DD math), search.ts (PostgREST-safe terms), utils.ts
@@ -98,13 +98,14 @@ Last updated: 2026-12-06 (Session 4, Milestone 3 in progress)
 | Finance metrics domain + dashboard (KPIs, chart, top services, activity) | **Implemented, verified** |
 | Opportunities (inactive-customer detection + page) | **Implemented, verified** |
 | Decision Simulator (pricing, 3 scenarios) | **Implemented, verified** |
-| Settings, Experiments, Business Memory | **Planned** (Milestone 3) |
+| Settings (profile, timezone, Opportunities thresholds; owner only) | **Implemented, verified** |
+| Experiments, Business Memory | **Planned** (Milestone 3) |
 | Seed data, security review, deployment | **Planned** (Milestone 4) |
 
-Tests last run 2026-12-06: typecheck, lint, build pass; Vitest 149/149 (incl. live-DB); Playwright 46/46 (desktop + mobile; 3 first hit the sign-up rate limit and passed on rerun).
+Tests last run 2026-12-06: typecheck, lint, build pass; Vitest 155/155 (incl. live-DB); Playwright 48/48 (desktop + mobile; tests that hit the Supabase sign-up rate limit passed on rerun).
 
 Environment: hosted Supabase dev project (free tier: **pauses after 7 idle days**; restore it in the dashboard if tests fail with `fetch failed`). `.env.local` holds URL, anon key, service-role key (service-role used only by integration tests and e2e teardown). Email confirmation is OFF. Tests create and delete `rls-*` / `e2e-*@example.test` users.
 
 Gotchas: avoid bash heredocs containing apostrophes (the shell tool fails to parse them); write files with the file tool. shadcn `Button` with `render={<Link/>}` produces `role="button"`; use `buttonVariants` on a `Link` for navigation. **Page pattern (ADR-011):** static `PageHeader` + data component in its own `<Suspense>`; the data component calls `requireBusiness()`. `notFound()` inside streamed content returns HTTP 200; assert the UI in tests. Don't use the generated `PageProps` type (needs `.next/types`).
 
-**Next task:** Settings page (timezone, `return_interval_fallback_days`, `min_visits_for_interval`; owner only), transaction delete-with-confirmation, seed script, then Experiments and Business Memory (PRD M9/M10). Vercel deploy needs owner approval. Demo on Dec 7 was cancelled; submission Dec 13. Gotchas: the Supabase API caps responses at 1000 rows; page any query whose results feed totals (see `ledgerForRange`). Chart colors are CSS vars `--series-1/2` in globals.css. Running the whole e2e suite repeatedly can hit Supabase's sign-up rate limit (`over_request_rate_limit`); wait and rerun with `--last-failed`. If `tsc` reports stale errors, delete `tsconfig.tsbuildinfo`.
+**Next task:** transaction delete-with-confirmation, seed script, then Experiments and Business Memory (PRD M9/M10). Vercel deploy needs owner approval. Demo on Dec 7 was cancelled; submission Dec 13. Gotchas: the Supabase API caps responses at 1000 rows; page any query whose results feed totals (see `ledgerForRange`). Chart colors are CSS vars `--series-1/2` in globals.css. Running the whole e2e suite repeatedly can hit Supabase's sign-up rate limit (`over_request_rate_limit`); wait and rerun with `--last-failed`. If `tsc` reports stale errors, delete `tsconfig.tsbuildinfo`.
