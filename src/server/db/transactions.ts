@@ -171,3 +171,17 @@ export async function getAppointmentForSale(businessId: string, id: string): Pro
     hasSale: txns.some((t) => t.kind === "sale"),
   };
 }
+
+/** Deletes one ledger row. Returns its customer (for revalidation), or null when nothing matched. */
+export async function deleteTransaction(businessId: string, id: string): Promise<{ customerId: string | null } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .delete()
+    .eq("business_id", businessId)
+    .eq("id", id)
+    .select("customer_id");
+  if (error) fail("delete", error);
+  const row = (data ?? [])[0] as { customer_id: string | null } | undefined;
+  return row ? { customerId: row.customer_id } : null;
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DollarSign, Plus, Receipt, Wallet } from "lucide-react";
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { EmptyState } from "@/components/empty-state";
 import { KpiCard } from "@/components/kpi-card";
 import { ListSkeleton } from "@/components/list-skeleton";
@@ -16,8 +17,12 @@ import { resolveRange } from "@/domain/finance/range";
 import { formatCalendarDate, todayIn } from "@/lib/dates";
 import { formatCents } from "@/lib/money";
 import { categoryLabel } from "@/schemas/transaction";
+import { deleteTransactionAction } from "@/server/actions/transactions";
 import { requireBusiness } from "@/server/auth/session";
 import { ledgerForRange, listTransactions } from "@/server/db/transactions";
+
+const details = (t: { customer: { name: string } | null; serviceName: string | null; description: string }) =>
+  [t.customer?.name, t.serviceName, t.description].filter(Boolean).join(" · ") || "—";
 
 export const metadata: Metadata = { title: "Finances" };
 
@@ -95,8 +100,11 @@ async function FinancesContent({ searchParams }: { searchParams: SearchParams })
               <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Details</TableHead>
+                <TableHead className="hidden md:table-cell">Details</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="text-right">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -107,15 +115,25 @@ async function FinancesContent({ searchParams }: { searchParams: SearchParams })
                     <Badge variant={t.kind === "sale" ? "secondary" : "outline"}>
                       {t.kind === "sale" ? "Sale" : categoryLabel(t.category)}
                     </Badge>
+                    {/* Phones: details go under the type so amount and actions stay on screen. */}
+                    <p className="mt-1 max-w-[12rem] text-xs whitespace-normal text-muted-foreground md:hidden">
+                      {details(t)}
+                    </p>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {[t.customer?.name, t.serviceName, t.description].filter(Boolean).join(" · ") || "—"}
-                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground md:table-cell">{details(t)}</TableCell>
                   <TableCell
                     className={`text-right tabular-nums ${t.kind === "expense" ? "text-muted-foreground" : "font-medium"}`}
                   >
                     {t.kind === "expense" ? "−" : ""}
                     {formatCents(t.amountCents)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <ConfirmDelete
+                      action={deleteTransactionAction}
+                      id={t.id}
+                      itemLabel={`${t.kind === "sale" ? "sale" : "expense"} of ${formatCents(t.amountCents)} on ${formatCalendarDate(t.occurredOn)}`}
+                      warning="Totals will update. This can't be undone."
+                    />
                   </TableCell>
                 </TableRow>
               ))}

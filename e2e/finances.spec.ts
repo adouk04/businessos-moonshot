@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createCustomer, createService, registerAndOnboard } from "./helpers";
+import { createCustomer, createService, registerAndOnboard, field } from "./helpers";
 
 /** Books an appointment in the past (so the "Past" view lists it). */
 async function bookPast(page: Page, customer: string, serviceLabel: string, when: string) {
   await page.goto("/appointments/new");
-  await page.getByLabel("Customer").selectOption({ label: customer });
-  await page.getByLabel("Service").selectOption({ label: serviceLabel });
-  await page.getByLabel("Date and time").fill(when);
+  await field(page, "Customer").selectOption({ label: customer });
+  await field(page, "Service").selectOption({ label: serviceLabel });
+  await field(page, "Date and time").fill(when);
   await page.getByRole("button", { name: "Book appointment" }).click();
   await expect(page).toHaveURL(/\/appointments$/);
 }
@@ -28,10 +28,10 @@ test("finances: appointment sale, duplicate prevention, confirmation, expenses, 
 
   // Record the sale from the appointment: amount and date are prefilled.
   await page.getByRole("link", { name: /^Record sale: Eve Stone/ }).click();
-  await expect(page.getByLabel("Amount ($)")).toHaveValue("40.00");
-  await expect(page.getByLabel("Date paid")).toHaveValue("2026-01-10");
-  await page.getByLabel("Amount ($)").fill("45");
-  await page.getByLabel("Description (optional)").fill("tip included");
+  await expect(field(page, "Amount ($)")).toHaveValue("40.00");
+  await expect(field(page, "Date paid")).toHaveValue("2026-01-10");
+  await field(page, "Amount ($)").fill("45");
+  await field(page, "Description (optional)").fill("tip included");
   await page.getByRole("button", { name: "Record sale" }).click();
   await expect(page).toHaveURL(/\/finances$/);
 
@@ -45,7 +45,7 @@ test("finances: appointment sale, duplicate prevention, confirmation, expenses, 
   await page.getByRole("link", { name: /^Record sale: Finn Hale/ }).click();
   await expect(page).toHaveURL(/\/finances\/sales\/new\?appointment=/);
   const saleUrl = page.url();
-  await page.getByLabel("Amount ($)").fill("20");
+  await field(page, "Amount ($)").fill("20");
   await page.getByRole("button", { name: "Record sale" }).click();
   await expect(page.getByText("This appointment is no-show. Tick the box")).toBeVisible();
   await page.getByRole("checkbox").check();
@@ -59,19 +59,19 @@ test("finances: appointment sale, duplicate prevention, confirmation, expenses, 
 
   // Expense with validation.
   await page.goto("/finances/expenses/new");
-  await page.getByLabel("Amount ($)").fill("0");
+  await field(page, "Amount ($)").fill("0");
   await page.getByRole("button", { name: "Record expense" }).click();
   await expect(page.getByText("The amount must be more than $0.")).toBeVisible();
   await expect(page.getByText("Choose a category.")).toBeVisible();
-  await page.getByLabel("Amount ($)").fill("12.50");
-  await page.getByLabel("Date").fill("2026-01-15");
-  await page.getByLabel("Category").selectOption("supplies");
+  await field(page, "Amount ($)").fill("12.50");
+  await field(page, "Date").fill("2026-01-15");
+  await field(page, "Category").selectOption("supplies");
   await page.getByRole("button", { name: "Record expense" }).click();
   await expect(page).toHaveURL(/\/finances$/);
 
   // January totals (hand-computed): revenue 45 + 20 = $65.00, expenses $12.50, surplus $52.50.
-  await page.getByLabel("Start date").fill("2026-01-01");
-  await page.getByLabel("End date").fill("2026-01-31");
+  await field(page, "Start date").fill("2026-01-01");
+  await field(page, "End date").fill("2026-01-31");
   await page.getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL(/from=2026-01-01&to=2026-01-31/);
   await expect(page.getByText("$65.00")).toBeVisible();
@@ -91,13 +91,22 @@ test("finances: appointment sale, duplicate prevention, confirmation, expenses, 
   await expect(page.getByText("The start date must be on or before the end date.")).toBeVisible();
 });
 
-test("finances: a walk-in sale without an appointment", async ({ page }) => {
+test("finances: a walk-in sale without an appointment, then delete it", async ({ page }) => {
   await registerAndOnboard(page, "finwalk");
   await page.goto("/finances");
   await expect(page.getByRole("heading", { name: "Nothing recorded in this period" })).toBeVisible();
   await page.getByRole("link", { name: "Record sale" }).click();
-  await page.getByLabel("Amount ($)").fill("15");
+  await field(page, "Amount ($)").fill("15");
   await page.getByRole("button", { name: "Record sale" }).click();
   await expect(page).toHaveURL(/\/finances$/);
   await expect(page.getByText("1 recorded sales")).toBeVisible();
+
+  // Deleting needs a second, explicit confirmation; Cancel keeps the sale.
+  const label = /sale of \$15\.00/;
+  await page.getByRole("button", { name: new RegExp(`^Delete ${label.source}`) }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("1 recorded sales")).toBeVisible();
+  await page.getByRole("button", { name: new RegExp(`^Delete ${label.source}`) }).click();
+  await page.getByRole("button", { name: new RegExp(`^Confirm delete ${label.source}`) }).click();
+  await expect(page.getByRole("heading", { name: "Nothing recorded in this period" })).toBeVisible();
 });

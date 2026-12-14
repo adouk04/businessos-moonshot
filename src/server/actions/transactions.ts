@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { STATUS_LABELS } from "@/domain/appointments/status";
 import { fieldErrors, readForm, type FormState } from "@/schemas/form";
+import { idSchema } from "@/schemas/common";
 import { expenseSchema, saleSchema } from "@/schemas/transaction";
 import { requireBusiness } from "@/server/auth/session";
 import { getCustomer } from "@/server/db/customers";
-import { getAppointmentForSale, insertTransaction } from "@/server/db/transactions";
+import { deleteTransaction, getAppointmentForSale, insertTransaction } from "@/server/db/transactions";
 
 // Server Actions are reachable by direct POST: each one authorizes itself.
 
@@ -87,4 +88,22 @@ export async function createExpenseAction(_prev: FormState, formData: FormData):
   if (!result.ok) return { message: SAVE_FAILED, values };
   revalidateLedger();
   redirect("/finances");
+}
+
+/**
+ * Delete a sale or expense after the owner confirms (ConfirmDelete). Deleting a
+ * sale linked to an appointment makes that appointment payable again.
+ */
+export async function deleteTransactionAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { business } = await requireBusiness();
+  const id = idSchema.safeParse(formData.get("id"));
+  if (!id.success) return { message: "This entry no longer exists." };
+  let deleted: { customerId: string | null } | null;
+  try {
+    deleted = await deleteTransaction(business.id, id.data);
+  } catch {
+    return { message: "We couldn't delete this entry. Please try again." };
+  }
+  revalidateLedger(deleted?.customerId);
+  return undefined;
 }
