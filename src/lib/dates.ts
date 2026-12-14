@@ -123,3 +123,11 @@ export function formatChartKey(key: string): string {
     ...(d ? { day: "numeric" } : { year: "numeric" }),
   }).format(date);
 }
+
+/** "Dec 1, 2026 – Dec 31, 2026", "From Dec 1, 2026", or "No dates set" for optional calendar dates. */
+export function formatDateRange(start: string | null, end: string | null): string {
+  if (start && end) return `${formatCalendarDate(start)} – ${formatCalendarDate(end)}`;
+  if (start) return `From ${formatCalendarDate(start)}`;
+  if (end) return `Until ${formatCalendarDate(end)}`;
+  return "No dates set";
+}

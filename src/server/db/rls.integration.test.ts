@@ -141,6 +141,39 @@ describe.skipIf(!enabled)("business-level isolation (RLS)", () => {
     expect(r.error?.code).toBe("23503"); // foreign_key_violation
   });
 
+  it("experiments and decisions are private, and a decision can't link another business's experiment", async () => {
+    const expA = await A.client
+      .from("experiments")
+      .insert({ business_id: A.businessId, name: "A's experiment" })
+      .select("id")
+      .single();
+    expect(expA.error).toBeNull();
+    const expId = expA.data!.id as string;
+
+    const peek = await B.client.from("experiments").select("id").eq("id", expId);
+    expect(peek.data).toEqual([]);
+
+    // B links A's experiment to B's own decision: the composite FK rejects it.
+    const cross = await B.client
+      .from("business_decisions")
+      .insert({ business_id: B.businessId, decision: "Sneaky", decided_on: "2026-12-01", experiment_id: expId });
+    expect(cross.error?.code).toBe("23503");
+
+    const own = await A.client
+      .from("business_decisions")
+      .insert({ business_id: A.businessId, decision: "Keep it", decided_on: "2026-12-01", experiment_id: expId })
+      .select("id")
+      .single();
+    expect(own.error).toBeNull();
+    const peekDecision = await B.client.from("business_decisions").select("id").eq("id", own.data!.id);
+    expect(peekDecision.data).toEqual([]);
+
+    const badDates = await A.client
+      .from("experiments")
+      .insert({ business_id: A.businessId, name: "Backwards", start_date: "2026-12-10", end_date: "2026-12-01" });
+    expect(badDates.error?.code).toBe("23514"); // check_violation
+  });
+
   it("prevents duplicate sales for the same appointment (DB-enforced)", async () => {
     const cust = await insertCustomer(A, "Pays once");
     const svc = await insertService(A);
