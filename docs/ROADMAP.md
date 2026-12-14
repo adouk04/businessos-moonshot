@@ -43,17 +43,18 @@ Today at time of writing: Nov 15, 2026 (22 days to demo). Check items off only w
 - [x] Domain: inactive-customer detection (+ boundary tests) and Opportunities page with explanations
 - [x] Settings: business profile, timezone, configurable fallback threshold / minimum visits (owner only)
 - [x] Domain: pricing simulator + scenarios (+ tests) and Simulator page with labeled assumptions
-- [ ] Experiments: CRUD, status, expected vs actual comparison, causation disclaimer
-- [ ] Business Memory: decision log, optional experiment link
-- [ ] e2e: simulate a price change (done); create experiment; log decision
+- [x] Experiments: create/edit, status lifecycle, expected vs actual comparison, causation disclaimer
+- [x] Business Memory: decision log (newest first), optional experiment link, edit, delete with confirmation
+- [x] e2e: simulate a price change; create experiment; log decision
 
 ## Milestone 4: Release (demo on Dec 7 was cancelled; Dec 8-13 for submission)
-- [ ] Seed script for demonstration data (clearly marked demo business)
-- [ ] Security review (RLS audit, env/secret scan, error handling, input validation pass)
+- [x] Seed script for demonstration data (clearly marked demo business): `npm run seed:demo`
+- [x] Delete with confirmation for sales and expenses
+- [x] Security review (RLS audit, env/secret scan, error handling, input validation pass): docs/SECURITY_REVIEW.md
 - [ ] Deploy to Vercel + Supabase (**requires owner approval**); smoke test on production
-- [ ] Demo script and rehearsal (Dec 6-7)
-- [ ] Bug fixes from demo feedback
-- [ ] Final docs pass: README, CLAUDE.md, PRD status, ARCHITECTURE accuracy, DEVLOG, test report
+- [x] ~~Demo script and rehearsal (Dec 6-7)~~ (demo cancelled)
+- [x] ~~Bug fixes from demo feedback~~ (demo cancelled)
+- [x] Final docs pass: README, CLAUDE.md, PRD status, ARCHITECTURE accuracy, DEVLOG, test report (docs/TEST_REPORT.md)
 - [ ] Final submission (Dec 13)
 
 ## Cut list (drop in this order if behind)

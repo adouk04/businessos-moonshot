@@ -1,7 +1,9 @@
 # BusinessOS: Product Requirements Document
 
 > Status legend used across the docs: **Implemented** (works and is tested), **Scaffolded** (UI shell only, no behavior), **Planned** (designed, not built).
-> Last updated: 2026-11-15
+> Last updated: 2026-12-13
+>
+> **Implementation status at submission (Dec 13, 2026):** M1-M10 are **Implemented** (see CLAUDE.md for the test status of each). Not done: deployment (needs owner approval), CSV import, staff roles, AI explanations (stretch).
 
 ## 1. Vision
 

@@ -200,3 +200,25 @@ The Dec 7 demo was cancelled, so the remaining work targets the Dec 13 submissio
 - Supabase's sign-up rate limit failed a few e2e tests at registration again on full runs; they pass on rerun.
 
 **Next steps:** delete-with-confirmation for transactions, seed script, then Experiments and Business Memory; Vercel deploy (owner approval). Consider raising the Auth sign-up rate limit for the dev project (owner) or reusing e2e users.
+
+---
+
+## 2026-12-13: Session 5: Experiments, Business Memory, release work
+
+**Work completed**
+- Experiments (PRD M9): create/edit, Draft -> Active -> Completed / Cancelled lifecycle as a pure domain function, Expected vs Actual side by side, causation disclaimer, linked decisions. ADR-015.
+- Business Memory (PRD M10): decision log newest first, optional linked experiment (checked server-side and by the composite FK), edit, delete with confirmation.
+- Delete with confirmation for sales and expenses (`ConfirmDelete`); phones show transaction details under the type so amounts and actions stay on screen.
+- Demo seed script `npm run seed:demo` (one clearly labeled demo business, four months of made-up data, writes as the demo user under RLS).
+- Security review (docs/SECURITY_REVIEW.md): `npm audit fix` (0 vulnerabilities), security headers added; open items recorded.
+- Final docs: README (features, seed, AI disclosure), PRD status, TEST_REPORT, roadmap.
+
+**Problems found (and fixed)**
+- Next 16 keeps recently visited pages mounted but hidden. Name-based form IDs made a label point at the hidden page's input (a real accessibility bug); FormField now uses `useId`. E2E tests use a `field()` helper that ignores hidden copies.
+- React resets a submitted form after its transition ends, which raced with typing right after a validation error in a test; the test now starts from a fresh form.
+- Supabase inserts with differing keys fill missing columns with null; the seed fills defaults.
+- The Next dev-tools badge covered buttons in mobile e2e; disabled with `devIndicators: false`. One mobile tap still landed on a neighboring field while the page settled; that step submits with the keyboard.
+
+**Tests performed:** see docs/TEST_REPORT.md (Vitest 172/172; Playwright 47/50 with 3 sign-up rate-limit failures).
+
+**Next steps (after the course):** deploy to Vercel (owner approval), CSP with nonces, Supabase CAPTCHA, staff roles with owner-only RLS, generated DB types, try it with real local businesses.
