@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,10 @@ export function FormField({
   className?: string;
   children: (props: ControlProps) => ReactNode;
 }) {
-  const id = `field-${name}`;
+  // useId, not the field name: Next keeps recently visited pages mounted but
+  // hidden, so two forms with the same field names can be in the DOM at once,
+  // and name-based ids would point a label at the hidden page's input.
+  const id = `field-${name}-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const error = errors?.[0];
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (

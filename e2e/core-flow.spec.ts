@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createCustomer, createService, registerAndOnboard } from "./helpers";
+import { createCustomer, createService, registerAndOnboard, field } from "./helpers";
 
 /**
  * ROADMAP Milestone 2 acceptance flow: add service + customer → schedule →
@@ -14,9 +14,9 @@ test("core flow: booking to dashboard totals", async ({ page }) => {
 
   const book = async (service: string, when: string) => {
     await page.goto("/appointments/new");
-    await page.getByLabel("Customer").selectOption({ label: "Gia Moreno" });
-    await page.getByLabel("Service").selectOption({ label: service });
-    await page.getByLabel("Date and time").fill(when);
+    await field(page, "Customer").selectOption({ label: "Gia Moreno" });
+    await field(page, "Service").selectOption({ label: service });
+    await field(page, "Date and time").fill(when);
     await page.getByRole("button", { name: "Book appointment" }).click();
     await expect(page).toHaveURL(/\/appointments$/);
   };
@@ -42,9 +42,9 @@ test("core flow: booking to dashboard totals", async ({ page }) => {
 
   // One expense in the same month.
   await page.goto("/finances/expenses/new");
-  await page.getByLabel("Amount ($)").fill("30");
-  await page.getByLabel("Date").fill("2026-02-20");
-  await page.getByLabel("Category").selectOption("supplies");
+  await field(page, "Amount ($)").fill("30");
+  await field(page, "Date").fill("2026-02-20");
+  await field(page, "Category").selectOption("supplies");
   await page.getByRole("button", { name: "Record expense" }).click();
   await expect(page).toHaveURL(/\/finances$/);
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { registerAndOnboard } from "./helpers";
+import { registerAndOnboard, field } from "./helpers";
 
 test("services: create, validate, edit, deactivate, reactivate", async ({ page }) => {
   await registerAndOnboard(page, "svc");
@@ -9,16 +9,16 @@ test("services: create, validate, edit, deactivate, reactivate", async ({ page }
   // Validation: field-level errors, values kept.
   await page.getByRole("link", { name: "New service" }).click();
   await expect(page).toHaveURL(/\/services\/new$/);
-  await page.getByLabel("Service name").fill("Skin fade");
-  await page.getByLabel("Price ($)").fill("abc");
+  await field(page, "Service name").fill("Skin fade");
+  await field(page, "Price ($)").fill("abc");
   await page.getByRole("button", { name: "Create service" }).click();
   await expect(page.getByText("Enter a valid price, like 45 or 45.50.")).toBeVisible();
   await expect(page.getByText("Enter a duration in minutes.")).toBeVisible();
-  await expect(page.getByLabel("Service name")).toHaveValue("Skin fade");
+  await expect(field(page, "Service name")).toHaveValue("Skin fade");
 
   // Create.
-  await page.getByLabel("Price ($)").fill("$45.50");
-  await page.getByLabel("Duration (minutes)").fill("40");
+  await field(page, "Price ($)").fill("$45.50");
+  await field(page, "Duration (minutes)").fill("40");
   await page.getByRole("button", { name: "Create service" }).click();
   await expect(page).toHaveURL(/\/services$/);
   const row = page.getByRole("row", { name: /Skin fade/ });
@@ -28,8 +28,8 @@ test("services: create, validate, edit, deactivate, reactivate", async ({ page }
 
   // Edit: form is prefilled with exact cents.
   await page.getByRole("link", { name: "Edit Skin fade" }).click();
-  await expect(page.getByLabel("Price ($)")).toHaveValue("45.50");
-  await page.getByLabel("Price ($)").fill("50");
+  await expect(field(page, "Price ($)")).toHaveValue("45.50");
+  await field(page, "Price ($)").fill("50");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page).toHaveURL(/\/services$/);
   await expect(page.getByRole("row", { name: /Skin fade/ })).toContainText("$50.00");
@@ -48,6 +48,6 @@ test("services: an unknown or malformed ID shows not found", async ({ page }) =>
   for (const id of ["not-a-uuid", "00000000-0000-4000-8000-000000000000"]) {
     await page.goto(`/services/${id}/edit`);
     await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
-    await expect(page.getByLabel("Service name")).toHaveCount(0);
+    await expect(field(page, "Service name")).toHaveCount(0);
   }
 });

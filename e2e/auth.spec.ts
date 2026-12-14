@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { E2E_PASSWORD, registerAndOnboard, uniqueEmail } from "./helpers";
+import { E2E_PASSWORD, registerAndOnboard, uniqueEmail, field } from "./helpers";
 
 test("landing page is public and links to sign-up", async ({ page }) => {
   await page.goto("/");
@@ -17,8 +17,8 @@ test("signed-out users are redirected from app routes to login", async ({ page }
 
 test("registration validates input with field-level messages", async ({ page }) => {
   await page.goto("/register");
-  await page.getByLabel("Email").fill("not-an-email");
-  await page.getByLabel("Password").fill("short");
+  await field(page, "Email").fill("not-an-email");
+  await field(page, "Password").fill("short");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Enter a valid email address.")).toBeVisible();
   await expect(page.getByText("Password must be at least 8 characters.")).toBeVisible();
@@ -27,8 +27,8 @@ test("registration validates input with field-level messages", async ({ page }) 
 
 test("login rejects bad credentials with a generic message", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(uniqueEmail("ghost"));
-  await page.getByLabel("Password").fill("whatever-123");
+  await field(page, "Email").fill(uniqueEmail("ghost"));
+  await field(page, "Password").fill("whatever-123");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator("form [role=alert]")).toHaveText("Invalid email or password.");
 });
@@ -49,8 +49,8 @@ test("register -> onboard -> dashboard -> sign out -> sign in", async ({ page })
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login$/);
 
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await field(page, "Email").fill(email);
+  await field(page, "Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByTestId("business-name")).toHaveText("Fade Factory");
@@ -58,8 +58,8 @@ test("register -> onboard -> dashboard -> sign out -> sign in", async ({ page })
 
 test("onboarding validates the business name", async ({ page }) => {
   await page.goto("/register");
-  await page.getByLabel("Email").fill(uniqueEmail("onb"));
-  await page.getByLabel("Password").fill(E2E_PASSWORD);
+  await field(page, "Email").fill(uniqueEmail("onb"));
+  await field(page, "Password").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
 
@@ -70,8 +70,8 @@ test("onboarding validates the business name", async ({ page }) => {
 
 test("a user without a business cannot reach the app", async ({ page }) => {
   await page.goto("/register");
-  await page.getByLabel("Email").fill(uniqueEmail("nobiz"));
-  await page.getByLabel("Password").fill(E2E_PASSWORD);
+  await field(page, "Email").fill(uniqueEmail("nobiz"));
+  await field(page, "Password").fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
 

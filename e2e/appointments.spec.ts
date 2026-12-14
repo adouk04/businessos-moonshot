@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createCustomer, createService, registerAndOnboard } from "./helpers";
+import { createCustomer, createService, registerAndOnboard, field } from "./helpers";
 
 // Dates far from "now" so the upcoming/past split is deterministic.
 const FUTURE = "2030-01-15T10:00";
@@ -12,15 +12,15 @@ test("appointments: book from a profile, price snapshot, status changes", async 
 
   // Booking from the profile preselects the customer.
   await page.getByRole("link", { name: "Book appointment" }).click();
-  await expect(page.getByLabel("Customer")).toHaveValue(/[0-9a-f-]{36}/);
+  await expect(field(page, "Customer")).toHaveValue(/[0-9a-f-]{36}/);
 
   // Validation.
   await page.getByRole("button", { name: "Book appointment" }).click();
   await expect(page.getByText("Choose a service.")).toBeVisible();
   await expect(page.getByText("Choose a date and time.")).toBeVisible();
 
-  await page.getByLabel("Service").selectOption({ label: "Beard trim: $25.00, 20 min" });
-  await page.getByLabel("Date and time").fill(FUTURE);
+  await field(page, "Service").selectOption({ label: "Beard trim: $25.00, 20 min" });
+  await field(page, "Date and time").fill(FUTURE);
   await page.getByRole("button", { name: "Book appointment" }).click();
   await expect(page).toHaveURL(/\/appointments$/);
 
@@ -33,7 +33,7 @@ test("appointments: book from a profile, price snapshot, status changes", async 
   // Changing the service price later does not change the booked price.
   await page.goto("/services");
   await page.getByRole("link", { name: "Edit Beard trim" }).click();
-  await page.getByLabel("Price ($)").fill("30");
+  await field(page, "Price ($)").fill("30");
   await page.getByRole("button", { name: "Save changes" }).click();
   await page.goto("/appointments");
   await expect(page.getByRole("row", { name: /Carlos Diaz/ })).toContainText("$25.00");
@@ -60,9 +60,9 @@ test("appointments: past visits are listed under Past", async ({ page }) => {
   await createCustomer(page, { name: "Dana Park" });
 
   await page.goto("/appointments/new");
-  await page.getByLabel("Customer").selectOption({ label: "Dana Park" });
-  await page.getByLabel("Service").selectOption({ label: "Wash: $15.00, 15 min" });
-  await page.getByLabel("Date and time").fill(PAST);
+  await field(page, "Customer").selectOption({ label: "Dana Park" });
+  await field(page, "Service").selectOption({ label: "Wash: $15.00, 15 min" });
+  await field(page, "Date and time").fill(PAST);
   await page.getByRole("button", { name: "Book appointment" }).click();
 
   await expect(page.getByRole("heading", { name: "No upcoming appointments" })).toBeVisible();

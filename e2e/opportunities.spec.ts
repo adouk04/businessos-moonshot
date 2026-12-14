@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createCustomer, createService, registerAndOnboard } from "./helpers";
+import { createCustomer, createService, registerAndOnboard, field } from "./helpers";
 
 test("a new business has no opportunities and sees how flagging works", async ({ page }) => {
   await registerAndOnboard(page, "opp-empty");
@@ -21,9 +21,9 @@ test("overdue repeat customers are flagged with a reason, excluding booked ones"
 
   const book = async (customer: string, when: string) => {
     await page.goto("/appointments/new");
-    await page.getByLabel("Customer").selectOption({ label: customer });
-    await page.getByLabel("Service").selectOption({ label: "Fade: $40.00, 45 min" });
-    await page.getByLabel("Date and time").fill(when);
+    await field(page, "Customer").selectOption({ label: customer });
+    await field(page, "Service").selectOption({ label: "Fade: $40.00, 45 min" });
+    await field(page, "Date and time").fill(when);
     await page.getByRole("button", { name: "Book appointment" }).click();
     await expect(page).toHaveURL(/\/appointments$/);
   };
@@ -57,5 +57,5 @@ test("overdue repeat customers are flagged with a reason, excluding booked ones"
   // Booking from an opportunity preselects the customer; nothing is sent automatically.
   await owen.getByRole("link", { name: "Book appointment for Owen Ruiz" }).click();
   await expect(page).toHaveURL(/\/appointments\/new\?customer=/);
-  await expect(page.getByLabel("Customer").locator("option:checked")).toHaveText("Owen Ruiz");
+  await expect(field(page, "Customer").locator("option:checked")).toHaveText("Owen Ruiz");
 });

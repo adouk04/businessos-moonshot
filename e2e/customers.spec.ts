@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createCustomer, registerAndOnboard } from "./helpers";
+import { createCustomer, registerAndOnboard, field } from "./helpers";
 
 test("customers: validate, create, view profile, edit", async ({ page }) => {
   await registerAndOnboard(page, "cust");
@@ -7,14 +7,14 @@ test("customers: validate, create, view profile, edit", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No customers yet" })).toBeVisible();
 
   await page.getByRole("link", { name: "New customer" }).click();
-  await page.getByLabel("Email (optional)").fill("not-an-email");
+  await field(page, "Email (optional)").fill("not-an-email");
   await page.getByRole("button", { name: "Create customer" }).click();
   await expect(page.getByText("Enter the customer's name.")).toBeVisible();
   await expect(page.getByText("Enter a valid email, or leave it blank.")).toBeVisible();
 
-  await page.getByLabel("Name", { exact: true }).fill("Maria Lopez");
-  await page.getByLabel("Email (optional)").fill("Maria@Example.com");
-  await page.getByLabel("Phone (optional)").fill("(253) 555-0100");
+  await field(page, "Name", { exact: true }).fill("Maria Lopez");
+  await field(page, "Email (optional)").fill("Maria@Example.com");
+  await field(page, "Phone (optional)").fill("(253) 555-0100");
   await page.getByRole("button", { name: "Create customer" }).click();
 
   // Lands on the profile, with empty history (no fabricated rows).
@@ -25,8 +25,8 @@ test("customers: validate, create, view profile, edit", async ({ page }) => {
   await expect(page.getByText("No sales recorded yet.")).toBeVisible();
 
   await page.getByRole("link", { name: "Edit" }).click();
-  await expect(page.getByLabel("Phone (optional)")).toHaveValue("(253) 555-0100");
-  await page.getByLabel("Name", { exact: true }).fill("Maria Lopez-Garcia");
+  await expect(field(page, "Phone (optional)")).toHaveValue("(253) 555-0100");
+  await field(page, "Name", { exact: true }).fill("Maria Lopez-Garcia");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Maria Lopez-Garcia" })).toBeVisible();
 });
@@ -41,7 +41,7 @@ test("customers: case-insensitive search and archive", async ({ page }) => {
   await expect(table.getByRole("link")).toHaveCount(2);
 
   const search = async (q: string) => {
-    await page.getByLabel("Search customers").fill(q);
+    await field(page, "Search customers").fill(q);
     await page.getByRole("button", { name: "Search" }).click();
     await expect(page).toHaveURL(new RegExp(`q=${encodeURIComponent(q).replace(/%20/g, "\\+")}`));
   };
@@ -68,7 +68,7 @@ test("customers: case-insensitive search and archive", async ({ page }) => {
   await expect(page.getByText("Archived: hidden from lists and booking.")).toBeVisible();
   await page.goto("/customers");
   await expect(page.getByRole("link", { name: "Ben Ito" })).toHaveCount(0);
-  await page.getByLabel("Show archived").check();
+  await field(page, "Show archived").check();
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByRole("link", { name: "Ben Ito" })).toBeVisible();
 
