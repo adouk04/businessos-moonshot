@@ -222,3 +222,15 @@ The Dec 7 demo was cancelled, so the remaining work targets the Dec 13 submissio
 **Tests performed:** see docs/TEST_REPORT.md (Vitest 172/172; Playwright 47/50 with 3 sign-up rate-limit failures).
 
 **Next steps (after the course):** deploy to Vercel (owner approval), CSP with nonces, Supabase CAPTCHA, staff roles with owner-only RLS, generated DB types, try it with real local businesses.
+
+---
+
+## 2026-12-16: Session 6: demo video
+
+**Work completed**
+- `demo/record-demo.mts` films a scripted Playwright walkthrough of the demo business, writes `demo/captions.srt` from each scene's real start time, burns the captions in with ffmpeg and checks the length with ffprobe. Output: `demo/businessos-demo.mp4` (104.8 s, 1280x720, about 3.8 MB).
+- Captions were checked by eye on still frames from every section.
+
+**Problems found:** none. Warming up each page off camera keeps dev-mode compile spinners out of the video.
+
+**Tests performed:** the script's own ffprobe check (60-120 s) passed. No app code changed, so the unit and e2e suites were not rerun.

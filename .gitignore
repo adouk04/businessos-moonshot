@@ -43,3 +43,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# demo video scratch files (the final mp4 and captions are committed)
+/demo/.tmp/

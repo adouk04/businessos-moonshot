@@ -82,7 +82,7 @@ Run `typecheck`, `lint`, `test` before every commit; run `test:e2e` after UI/rou
 
 ## Current status (update every session)
 
-Last updated: 2026-12-13 (Session 5, final submission)
+Last updated: 2026-12-16 (Session 6, demo video)
 
 | Area | Status |
 |---|---|
@@ -102,6 +102,7 @@ Last updated: 2026-12-13 (Session 5, final submission)
 | Experiments, Business Memory (decision log) | **Implemented, verified** |
 | Delete with confirmation (sales, expenses, decisions) | **Implemented, verified** |
 | Seed script (`npm run seed:demo`), security review (docs/SECURITY_REVIEW.md) | **Done** |
+| Demo video (`node demo/record-demo.mts` → `demo/businessos-demo.mp4`, captions burned in, 60-120 s checked by ffprobe) | **Done** (104.8 s) |
 | Deployment | **Not done** (needs owner approval) |
 
 Tests last run 2026-12-13: typecheck, lint, build pass; Vitest 172/172 (incl. live-DB); Playwright 47/50 in the final full run, the 3 failures were Supabase sign-up rate limits (docs/TEST_REPORT.md). npm audit: 0.

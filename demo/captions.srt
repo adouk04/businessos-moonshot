@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:06,008
+BusinessOS: business management and growth intelligence for small appointment-based service businesses.
+
+2
+00:00:06,008 --> 00:00:15,012
+An owner signs in. Each business only ever sees its own data: checked on the server and again by database row-level security.
+
+3
+00:00:15,012 --> 00:00:26,025
+Dashboard: revenue, expenses, estimated operating surplus and top services, all computed from real records (demo data here).
+
+4
+00:00:26,025 --> 00:00:36,035
+Customers: search, notes and each customer's full visit and payment history.
+
+5
+00:00:36,035 --> 00:00:44,044
+Appointments run in the business's own timezone, with scheduled, completed, cancelled and no-show status.
+
+6
+00:00:44,044 --> 00:00:52,051
+Finances: sales and expenses stored as whole cents, and the database allows only one sale per appointment.
+
+7
+00:00:52,051 --> 00:01:05,053
+Opportunities: regulars who are overdue compared with their OWN visit rhythm, with the reason and an estimated (not guaranteed) value.
+
+8
+00:01:05,053 --> 00:01:19,057
+Decision Simulator: what a 10% price increase could do to revenue under pessimistic, expected and optimistic demand. Hypothetical, with a break-even point.
+
+9
+00:01:19,057 --> 00:01:27,072
+Experiments: plan a change, write down what you expect, then compare it with what actually happened.
+
+10
+00:01:27,072 --> 00:01:35,080
+Business Memory: a log of decisions, why they were made, what was expected and what was observed.
+
+11
+00:01:35,080 --> 00:01:42,082
+Built with Claude Code from my spec, architecture and rules. Next: email win-back for detailers and lash artists, tested with real owners.
